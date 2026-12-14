@@ -150,6 +150,12 @@ body.login .appbar,body.login .tabbar,body.login .mini{display:none}
 .login .plist button{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:16px;text-align:left}
 .login .err{color:var(--red);font-size:14px;margin:8px 0 0;min-height:1em}
 .login .pri,.login .full{width:100%;justify-content:center;margin-top:14px}
+.login .alu{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.login .alu b{flex:1;font-weight:600}
+.login .alu button{min-height:36px;padding:4px 10px;font-size:13px}
+.login .code{font:700 22px/1.2 ui-monospace,Menlo,monospace;letter-spacing:2px;background:var(--ok2);color:var(--ok);border-radius:10px;padding:10px;text-align:center;margin:8px 0}
+.login .warnbox{background:var(--red2);border-radius:12px;padding:12px;margin:10px 0;font-size:14px}
+.login .row{display:flex;gap:8px;margin-top:8px;align-items:center}.login .row>*{flex:0 0 auto}.login .row input{flex:1 1 auto;min-width:0;width:auto}.login .row .pri{width:auto;margin:0;min-height:46px;padding:10px 16px}.login .row a{white-space:nowrap}
 .login .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:36px;padding:4px 0;font-weight:500;font-size:14px}
 </style>
 </head>
@@ -199,7 +205,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ic=(n,c='')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
 /* ---------- configuración (data/config.json) ---------- */
 let REFN='Referencia',CFG={},PARTS={},PSHORT={},PN=[1],GOAL=50,SIMN=80,PEN=3,LANG='es-ES',P='app-test';
-let TIPOS={},APPID='app-test',PROF=null;
+let TIPOS={},APPID='app-test',PROF=null,ROSTER=null;
 const IV=[0,1,3,7,16,35];
 const LT=k=>'abcdef'[k]||'?';
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
@@ -410,7 +416,24 @@ function examenes(){const L=S.ex,sc=L.map(exScore),last=sc.slice(0,12).reverse()
   $('#view').querySelectorAll('.btns svg').forEach(s=>{s.style.width='18px';s.style.height='18px';s.style.verticalAlign='-3px'});
   $('#n80').onclick=()=>start({mode:'rand',size:SIMN,exam:1});$('#n20').onclick=()=>start({mode:'rand',size:20,exam:1,lab:'Mini simulacro de 20'});if($('#nre'))$('#nre').onclick=()=>start({mode:'rand',size:SIMN,exam:1,e:'exam',lab:'Simulacro solo '+nex()});
   $('#view').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{location.hash='examen-'+b.dataset.x})}
-function examen(id){const r=S.ex.find(e=>String(e.i)===String(id));if(!r){$('#view').innerHTML=backBtn()+'<p class="empty">Ese examen ya no está guardado.</p>';return}
+
+/* ---------- enviar resultados a la profesora ---------- */
+function enviar(asunto,texto){const mail=CFG.emailProfesora?'mailto:'+encodeURIComponent(CFG.emailProfesora)+'?subject='+encodeURIComponent(asunto)+'&body='+encodeURIComponent(texto):'';
+  if(navigator.share)navigator.share({title:asunto,text:texto}).catch(e=>{if(e&&e.name!=='AbortError'&&mail)location.href=mail});else if(mail)location.href=mail;
+  else{(navigator.clipboard?navigator.clipboard.writeText(texto):Promise.reject()).then(()=>toast('Copiado: pégalo en un mensaje')).catch(()=>toast('No se pudo enviar'))}}
+const quien=()=>PROF?PROF.nombre:(myName||'(sin nombre)');
+function sendBox(id){return `<div class="card"><h3>Enviar a la profesora</h3><p class="sub" style="margin:0 0 4px">Se abrirá el menú de compartir para mandarlo por WhatsApp, correo…</p><div class="btns"><button class="pri" id="${id}">📤 Enviar</button>${CFG.emailProfesora&&navigator.share?`<button class="ghost" id="${id}M">Por correo</button>`:''}</div></div>`}
+function bindSend(id,f){const b=$('#'+id);if(!b)return;b.onclick=()=>{const[a,t]=f();enviar(a,t)};const m=$('#'+id+'M');if(m)m.onclick=()=>{const[a,t]=f();location.href='mailto:'+encodeURIComponent(CFG.emailProfesora)+'?subject='+encodeURIComponent(a)+'&body='+encodeURIComponent(t)}}
+function txtExamen(r){const s=exScore(r),{it,n,ok,ko,bl}=s,net=PEN?Math.max(0,ok-ko/PEN):ok,nota=n?Math.round(net/n*100)/10:0,bt={};
+  it.forEach(x=>{if(x.k!==x.q.c){const t=T.find(y=>y.n===x.q.t);const k='T'+x.q.t+(t?' '+t.s:'');bt[k]=(bt[k]||0)+1}});
+  const top=Object.entries(bt).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>'  · '+k+': '+v).join('\n');
+  return ['Simulacro · '+(CFG.titulo||'App de test')+' · '+quien(),`📝 ${CFG.titulo||'App de test'}\nAlumno/a: ${quien()}\nSimulacro: ${r.lab} (${fdate(r)})\n\nAciertos: ${ok}/${n} (${s.pct} %)\nFallos: ${ko}${bl?'\nEn blanco: '+bl:''}${r.of?'\nInterrumpido en la '+n+' de '+r.of:''}\nNota${PEN?' con penalización':''}: ${nota.toLocaleString('es-ES')} / 10${top?'\n\nTemas con más fallos:\n'+top:''}`]}
+function txtProgreso(){const p=pool(),all=Object.values(S.s),ans=all.reduce((a,s)=>a+s[2]+s[3],0),ok=all.reduce((a,s)=>a+s[2],0),tt=Object.values(S.tm).reduce((a,b)=>a+b,0);
+  const sims=S.ex.slice(0,5).map(r=>{const s=exScore(r);return '  · '+fdate(r)+': '+s.ok+'/'+s.n+' ('+s.pct+' %)'}).join('\n');
+  const temas=T.map(t=>{const v=pctOf(tq(t.n));return v===null?'':'  · T'+t.n+' '+t.s+': '+v+' %'}).filter(Boolean).join('\n');
+  return ['Progreso · '+(CFG.titulo||'App de test')+' · '+quien(),`📊 ${CFG.titulo||'App de test'}\nAlumno/a: ${quien()}\nFecha: ${new Date().toLocaleDateString('es-ES')}\n\nPreguntas vistas: ${seen(p)}/${p.length}\nRespuestas: ${ans} (${ans?Math.round(ok/ans*100):0} % de acierto)\nTiempo de estudio: ${fmtT(tt)}\nRacha: ${streak()} días · ${Object.keys(S.days).length} días estudiados\nSimulacros hechos: ${S.ex.length}${sims?'\n'+sims:''}\n\nDominio por tema:\n${temas}`]}
+function examen(id){examen0(id);const r=S.ex.find(e=>String(e.i)===String(id));if(!r||!PROF||PROF.admin)return;($('#view .card')||$('#view')).insertAdjacentHTML($('#view .card')?'afterend':'beforeend',sendBox('sEx'));bindSend('sEx',()=>txtExamen(r))}
+function examen0(id){const r=S.ex.find(e=>String(e.i)===String(id));if(!r){$('#view').innerHTML=backBtn()+'<p class="empty">Ese examen ya no está guardado.</p>';return}
   const s=exScore(r),{it,n,ok,ko,bl}=s,pen=PEN?Math.max(0,ok-ko/PEN):ok,j=S.ex.indexOf(r),prev=S.ex[j+1]?exScore(S.ex[j+1]).pct:null;
   const parts=PN.map(p=>{const l=it.filter(x=>tp(x.q)===p);return [p,l.length,l.filter(x=>x.k===x.q.c).length]}).filter(x=>x[1]);
   const bt={};it.forEach(x=>{const a=bt[x.q.t]=bt[x.q.t]||[0,0];a[0]++;if(x.k!==x.q.c)a[1]++});const weak=Object.entries(bt).filter(([,a])=>a[1]).sort((a,b)=>b[1][1]-a[1][1]||b[1][1]/b[1][0]-a[1][1]/a[1][0]).slice(0,6);
@@ -512,10 +535,10 @@ function perfil(){
    <div class="btns"><button class="pri" id="dExp">Descargar copia</button><button id="dImp">Cargar copia</button><input type="file" id="dFile" accept=".json,application/json" hidden></div>
    <p class="mut" style="font-size:12px;margin:10px 0 0">${S.bk?'Última copia descargada: '+new Date(S.bk).toLocaleDateString('es-ES'):'Aún no has descargado ninguna copia.'}</p>
    <div class="btns"><button class="ghost" id="dRst">Borrar todo mi progreso</button></div></div>
-  ${PROF?`<div class="card"><h3>Perfil</h3><p class="sub" style="margin:0 0 4px">Has entrado como <b>${esc(PROF.nombre)}</b>. Cada perfil guarda su progreso por separado en este dispositivo.</p><div class="btns"><button id="dOut">Cambiar de perfil</button></div></div>`:''}<div class="card"><h3>Contenido cargado</h3><p class="sub" style="margin:0">${Q.length} preguntas · ${allPills().length} píldoras · ${T.length} temas</p>${SKIP.length?`<p class="warn" style="color:var(--red)"><b>${SKIP.length} ${SKIP.length===1?'elemento no se ha cargado':'elementos no se han cargado'}:</b></p><ul class="warn" style="padding-left:18px">${SKIP.slice(0,30).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${LOADERR.length?`<p class="warn" style="color:var(--red)">${LOADERR.map(esc).join('<br>')}</p>`:''}</div>`;
+  ${PROF?`<div class="card"><h3>Perfil</h3><p class="sub" style="margin:0 0 4px">Has entrado como <b>${esc(PROF.nombre)}</b>. ${ROSTER?'Tu progreso se guarda en este dispositivo.':'Cada perfil guarda su progreso por separado en este dispositivo.'}</p><div class="btns">${PROF.admin?'<button class="pri" id="dAdm">Gestionar alumnos</button>':'<button class="pri" id="dSend">📤 Enviar mi progreso a la profesora</button>'}<button id="dOut">${ROSTER?'Cerrar sesión':'Cambiar de perfil'}</button></div></div>`:''}<div class="card"><h3>Contenido cargado</h3><p class="sub" style="margin:0">${Q.length} preguntas · ${allPills().length} píldoras · ${T.length} temas</p>${SKIP.length?`<p class="warn" style="color:var(--red)"><b>${SKIP.length} ${SKIP.length===1?'elemento no se ha cargado':'elementos no se han cargado'}:</b></p><ul class="warn" style="padding-left:18px">${SKIP.slice(0,30).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${LOADERR.length?`<p class="warn" style="color:var(--red)">${LOADERR.map(esc).join('<br>')}</p>`:''}</div>`;
   $('#view').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);persist();perfil()});bindVoice();bindCel();$('#bk').onclick=goBack;$('#pex').onclick=()=>{location.hash='examenes'};
   $('#pnm').onclick=()=>{const n=prompt('¿Cómo te llamas?',myName);if(n!==null){myName=n.trim().slice(0,40);lsSet('nombre',myName);if(PROF&&myName){const r=regGet(),x=r.find(y=>y.id===PROF.id);if(x){x.nombre=myName;PROF.nombre=myName;regSet(r)}}header();perfil()}};
-  if($('#dOut'))$('#dOut').onclick=salirPerfil;$('#dExp').onclick=exportar;$('#dImp').onclick=()=>$('#dFile').click();$('#dFile').onchange=e=>{const f=e.target.files[0];if(f)importar(f)};
+  if($('#dOut'))$('#dOut').onclick=salirPerfil;if($('#dAdm'))$('#dAdm').onclick=()=>panel();bindSend('dSend',txtProgreso);$('#dExp').onclick=exportar;$('#dImp').onclick=()=>$('#dFile').click();$('#dFile').onchange=e=>{const f=e.target.files[0];if(f)importar(f)};
   $('#dRst').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){S={v:1,s:{},days:{}};fixS();S.ids=pool().map(q=>q.id);persist();toast('Progreso borrado');perfil()}else{b.dataset.sure=1;b.textContent='¿Seguro? Se pierde todo. Pulsa otra vez'}};
 }
 /* ---------- copia de seguridad ---------- */
@@ -753,10 +776,59 @@ async function hashPw(salt,pw){const txt=salt+'|'+pw;
   try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
   let h=5381;for(let i=0;i<txt.length;i++)h=(h*33^txt.charCodeAt(i))>>>0;return 'x'+h.toString(16)}
 const rid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
-function usePerfil(p){PROF=p;P=APPID+(p.k?'-u'+p.k:'');try{localStorage.setItem(AK(),p.id)}catch(e){}
+function usePerfil(p,act){PROF=p;P=APPID+(p.k?'-u'+p.k:'');try{localStorage.setItem(AK(),act||p.id)}catch(e){}
   try{if(!localStorage.getItem(P+'-nombre'))localStorage.setItem(P+'-nombre',p.nombre)}catch(e){}}
 function salirPerfil(){try{localStorage.removeItem(AK())}catch(e){}location.hash='';location.reload()}
-function gate(){if(CFG.perfiles===false)return Promise.resolve();
+
+/* ---------- modo profesora: solo entran los alumnos de data/alumnos.json ----------
+   La profesora crea y elimina alumnos desde su panel; la app genera el archivo y ella lo publica en GitHub.
+   Las contraseñas se guardan cifradas (SHA-256 con sal), pero el archivo es público: es un control de acceso
+   sencillo, no una seguridad fuerte. */
+const norm=t=>String(t||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const genCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let c='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)c+=a[x%a.length];return c};
+const DK=()=>APPID+'-borrador';
+function draftGet(){try{const d=JSON.parse(localStorage.getItem(DK())||'null');if(d&&Array.isArray(d.alumnos))return d}catch(e){}return JSON.parse(JSON.stringify(ROSTER))}
+function draftSet(d){try{if(JSON.stringify(d)===JSON.stringify(ROSTER))localStorage.removeItem(DK());else localStorage.setItem(DK(),JSON.stringify(d))}catch(e){}}
+function ghEdit(){if(CFG.repoGithub)return 'https://github.com/'+CFG.repoGithub+'/edit/main/data/alumnos.json';const o=location.hostname.split('.')[0],r=location.pathname.split('/').filter(Boolean)[0]||'';return 'https://github.com/'+o+'/'+r+'/edit/main/data/alumnos.json'}
+const NEWC=[];
+function panel(enterApp){document.body.classList.add('login');const d=draftGet(),pend=JSON.stringify(d)!==JSON.stringify(ROSTER),json=JSON.stringify(d,null,2);
+  $('#view').innerHTML=`<div class="login"><div class="card"><h2>Panel de la profesora</h2><p class="sub" style="margin:0">Solo pueden entrar los alumnos de esta lista. ${d.alumnos.length} ${d.alumnos.length===1?'alumno':'alumnos'}.</p>
+    ${pend?`<div class="warnbox"><b>Tienes cambios sin publicar.</b> Para que se apliquen en todos los móviles:<br>1. Pulsa «Copiar lista».<br>2. Pulsa «Abrir en GitHub», borra todo el contenido, pega y pulsa <i>Commit changes</i>.<div class="row"><button class="pri" id="pCopy" style="margin:0">Copiar lista</button><a class="lnk" href="${esc(ghEdit())}" target="_blank" rel="noopener" style="align-self:center">Abrir en GitHub ›</a></div><textarea id="pJson" readonly style="width:100%;height:70px;margin-top:8px;font:12px ui-monospace,monospace;box-sizing:border-box">${esc(json)}</textarea></div>`:''}
+    ${NEWC.length?`<div class="card" style="background:var(--ok2);box-shadow:none;margin:10px 0"><b>Contraseñas nuevas</b> <span class="mut" style="font-size:13px">(apúntalas o cópialas ahora: no se vuelven a mostrar)</span>${NEWC.map(x=>`<div class="alu"><b>${esc(x[0])}</b><span class="code" style="margin:0;padding:4px 8px;font-size:16px">${esc(x[1])}</span></div>`).join('')}<button class="full" id="pCodes">Copiar contraseñas</button></div>`:''}
+    <label for="pN">Añadir alumno</label><form id="pF" class="row" style="margin:0"><input id="pN" placeholder="Nombre y apellido" maxlength="40" required><button class="pri" type="submit" style="margin:0">Añadir</button></form><p class="err" id="pE" role="alert"></p>
+    <div>${d.alumnos.map((a,i)=>`<div class="alu"><b>${esc(a.nombre)}</b><button data-re="${i}">Nueva contraseña</button><button data-del="${i}">Eliminar</button></div>`).join('')||'<p class="mut">Aún no hay alumnos.</p>'}</div>
+    <button class="full" id="pApp">${enterApp?'Entrar a la app':'Volver a la app'}</button><button class="lnk" id="pOut">Cerrar sesión de profesora</button></div></div>`;
+  if($('#pCopy'))$('#pCopy').onclick=()=>{const t=$('#pJson');t.select();(navigator.clipboard?navigator.clipboard.writeText(json):Promise.reject()).then(()=>toast('Lista copiada')).catch(()=>{document.execCommand('copy');toast('Lista copiada')})};
+  if($('#pCodes'))$('#pCodes').onclick=()=>{const t=NEWC.map(x=>x[0]+': '+x[1]).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Contraseñas copiadas')).catch(()=>toast('No se pudo copiar: apúntalas'))};
+  $('#pF').onsubmit=async e=>{e.preventDefault();const n=$('#pN').value.trim().replace(/\s+/g,' ').slice(0,40);if(!n)return;if(d.alumnos.some(a=>norm(a.nombre)===norm(n)))return $('#pE').textContent='Ya hay un alumno con ese nombre.';
+    const code=genCode(),salt=rid()+rid();d.alumnos.push({id:rid(),nombre:n,salt,hash:await hashPw(salt,code)});d.alumnos.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));NEWC.push([n,code]);draftSet(d);panel(enterApp)};
+  $('#view').querySelectorAll('[data-re]').forEach(b=>b.onclick=async()=>{const a=d.alumnos[+b.dataset.re],code=genCode();a.salt=rid()+rid();a.hash=await hashPw(a.salt,code);NEWC.push([a.nombre,code]);draftSet(d);panel(enterApp)});
+  $('#view').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}d.alumnos.splice(+b.dataset.del,1);draftSet(d);panel(enterApp)});
+  $('#pApp').onclick=()=>{if(enterApp)enterApp();else{document.body.classList.remove('login');route()}};
+  $('#pOut').onclick=salirPerfil}
+function gateLista(){const R=ROSTER,act=(()=>{try{return localStorage.getItem(AK())||''}catch(e){return ''}})(),[ty,id,hh]=act.split(':');
+  const profP={id:'prof',k:'prof',nombre:'Profesora',admin:true},RP=()=>R.profesora||draftGet().profesora;
+  if(ty==='p'&&RP()&&RP().hash.slice(0,12)===id){usePerfil(profP,'p:'+id);return Promise.resolve()}
+  const al=ty==='a'&&R.alumnos.find(a=>a.id===id&&a.hash.slice(0,12)===hh);if(al){usePerfil({id:al.id,k:al.id,nombre:al.nombre},act);return Promise.resolve()}
+  return new Promise(done=>{document.body.classList.add('login');const T0=esc(CFG.titulo||'App de test'),fin=(p,a)=>{usePerfil(p,a);document.body.classList.remove('login');done()};
+    const entrar=()=>{$('#view').innerHTML=`<div class="login"><div class="card"><h2>${T0}</h2><p class="sub" style="margin:0">Entra con el usuario y la contraseña que te ha dado tu profesora.</p>
+      <form id="lgF"><label for="lgN">Usuario (tu nombre)</label><input id="lgN" autocomplete="username" required><label for="lgP">Contraseña</label><input id="lgP" type="password" autocomplete="current-password" autocapitalize="none" required>
+      <p class="err" id="lgE" role="alert"></p><button class="pri" type="submit">Entrar</button></form><button class="lnk" id="lgProf">Soy la profesora</button></div></div>`;
+      $('#lgN').focus();$('#lgProf').onclick=profe;
+      $('#lgF').onsubmit=async e=>{e.preventDefault();const n=norm($('#lgN').value),pw=$('#lgP').value.trim().toLowerCase(),a=R.alumnos.find(x=>norm(x.nombre)===n);
+        if(a&&await hashPw(a.salt,pw)===a.hash)return fin({id:a.id,k:a.id,nombre:a.nombre},'a:'+a.id+':'+a.hash.slice(0,12));$('#lgE').textContent='Usuario o contraseña incorrectos. Si no te acuerdas, pídele una nueva a tu profesora.'}};
+    const profe=()=>{const nueva=!RP();$('#view').innerHTML=`<div class="login"><div class="card"><h2>${nueva?'Crea tu contraseña de profesora':'Profesora'}</h2><p class="sub" style="margin:0">${nueva?'Con ella gestionarás los alumnos. Mínimo 6 caracteres.':'Escribe tu contraseña.'}</p>
+      <form id="lgF"><label for="lgP">Contraseña</label><input id="lgP" type="password" autocomplete="${nueva?'new':'current'}-password" required>${nueva?'<label for="lgP2">Repítela</label><input id="lgP2" type="password" autocomplete="new-password" required>':''}
+      <p class="err" id="lgE" role="alert"></p><button class="pri" type="submit">${nueva?'Crear y entrar':'Entrar'}</button></form><button class="lnk" id="lgBack">‹ Volver</button></div></div>`;
+      $('#lgP').focus();$('#lgBack').onclick=entrar;
+      $('#lgF').onsubmit=async e=>{e.preventDefault();const pw=$('#lgP').value;
+        if(nueva){if(pw.length<6)return $('#lgE').textContent='Mínimo 6 caracteres.';if(pw!==$('#lgP2').value)return $('#lgE').textContent='No coinciden.';
+          const d=draftGet(),salt=rid()+rid();d.profesora={salt,hash:await hashPw(salt,pw)};draftSet(d);
+          PROF=profP;return panel(()=>fin(profP,'p:'+d.profesora.hash.slice(0,12)))}
+        const rp=RP();if(await hashPw(rp.salt,pw)!==rp.hash)return $('#lgE').textContent='Contraseña incorrecta.';
+        PROF=profP;panel(()=>fin(profP,'p:'+rp.hash.slice(0,12)))}};
+    entrar()})}
+function gate(){if(CFG.perfiles===false)return Promise.resolve();if(ROSTER)return gateLista();
   const reg=regGet(),act=(()=>{try{return localStorage.getItem(AK())}catch(e){return null}})(),p=reg.find(x=>x.id===act);
   if(p){usePerfil(p);return Promise.resolve()}
   return new Promise(done=>{document.body.classList.add('login');
@@ -799,7 +871,8 @@ async function boot(){
   LANG=CFG.idioma||'es-ES';REFN=CFG.nombreReferencia||'Referencia';NEX=CFG.nombreExamen||NEX;NPR=CFG.nombrePractica||NPR;if(CFG.tipos)TIPOS=CFG.tipos;
   document.title=CFG.titulo||'App de test';$('#brandT').textContent=CFG.titulo||'App de test';document.documentElement.lang=LANG.split('-')[0];
   if(CFG.colorAcento){const st=document.createElement('style');st.textContent=`:root:not([data-theme=cyber]):not([data-theme=rose]){--red:${String(CFG.colorAcento).replace(/[^#\w(),.% ]/g,'')}}`;document.head.appendChild(st)}
-  document.title=CFG.titulo||'App de test';await gate();
+  document.title=CFG.titulo||'App de test';try{ROSTER=await getFile('data/alumnos.json');if(!ROSTER||!Array.isArray(ROSTER.alumnos))ROSTER=null}catch(e){ROSTER=null}
+  await gate();
   initState();AUD.rate=+lsGet('rate')||1;
   const A=CFG.archivos||{},arr=v=>Array.isArray(v)?v:v?[v]:[];
   try{T=(await getFile(A.temario||'data/temario.json')).map(normTema).filter(Boolean).sort((a,b)=>a.n-b.n)}catch(e){return loadFail(e.message)}

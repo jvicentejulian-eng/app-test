@@ -138,6 +138,19 @@ body.car .sub{color:#b9b9c8}.cartx{font-size:24px;font-weight:700;line-height:1.
 @media(min-width:700px){main{padding:24px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:420px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.stats .r2{justify-content:center}.step{padding-left:6px;transform:translateX(calc(var(--o)*14px))}.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.node.cur{animation:none}#toast.on{animation:none;opacity:1}}
+
+/* ---------- perfiles (pantalla de entrada) ---------- */
+body.login .appbar,body.login .tabbar,body.login .mini{display:none}
+.login{max-width:420px;margin:6vh auto 0}
+.login h2{margin:0 0 4px}
+.login label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+.login input{width:100%;box-sizing:border-box;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px}
+.login input:focus{outline:2px solid var(--red);outline-offset:1px}
+.login .plist{display:grid;gap:8px;margin:10px 0}
+.login .plist button{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:16px;text-align:left}
+.login .err{color:var(--red);font-size:14px;margin:8px 0 0;min-height:1em}
+.login .pri,.login .full{width:100%;justify-content:center;margin-top:14px}
+.login .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:36px;padding:4px 0;font-weight:500;font-size:14px}
 </style>
 </head>
 <body>
@@ -186,7 +199,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ic=(n,c='')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
 /* ---------- configuración (data/config.json) ---------- */
 let REFN='Referencia',CFG={},PARTS={},PSHORT={},PN=[1],GOAL=50,SIMN=80,PEN=3,LANG='es-ES',P='app-test';
-let TIPOS={};
+let TIPOS={},APPID='app-test',PROF=null;
 const IV=[0,1,3,7,16,35];
 const LT=k=>'abcdef'[k]||'?';
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
@@ -365,7 +378,7 @@ function answer(k,replay){const q=sess.l[sess.i];if($('#opts').dataset.done)retu
   if(!replay){record(q.id,good?2:0);if(good)sess.ok++;sess.cmb=good?(sess.cmb||0)+1:0;if(good&&sess.cmb%5===0)cheer('racha',sess.cmb)}sess.picked=k;
   const again=!good&&!sess.requeued.has(q.id)&&sess.f.mode!=='rand';
   $('#after').innerHTML=`<p class="verdict" style="color:${good?'var(--ok)':'var(--red)'}">${good?'¡Correcta!':'Era la '+LT(q.c)+')'}</p>${good?'':`<p class="mut" style="margin:-4px 0 8px;font-size:13px">Añadida a tu taco Repaso.${again?' <b>Volverá a salir dentro de unas preguntas en esta sesión</b>, por eso el total sube en 1.':''}</p>`}${expl(q)}${good?'':relPills(q)}<div class="next"><button class="pri" id="nx">Siguiente</button></div>`;if(!good)bindPills($('#after'),pillsFor(q).l);
-  $('#nx').onclick=()=>next(q,good?2:0)}
+  $('#nx').onclick=()=>next(q,good?2:0);requestAnimationFrame(()=>{const a=$('#after');if(a&&a.getBoundingClientRect().bottom>innerHeight-8)a.scrollIntoView({behavior:'smooth',block:'end'})})}
 function burnQ(){if(!sess||!sess.f.hot)return;const q=sess.l[sess.i];if(!$('#opts')||$('#opts').dataset.done)return;$('#opts').dataset.done=1;stopHot();sess.burn++;sess.combo=0;sess.hb.push({q,k:-1});
   $('#opts').querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.add(+b.dataset.k===q.c?'good':'dim')});$('#after').innerHTML=`<p class="verdict" style="color:var(--red)">🔥 ¡Se quemó! Era la ${LT(q.c)})</p>`;
   setTimeout(()=>{if(sess&&sess.l[sess.i]===q){sess.i++;showQ()}},1600)}
@@ -499,18 +512,18 @@ function perfil(){
    <div class="btns"><button class="pri" id="dExp">Descargar copia</button><button id="dImp">Cargar copia</button><input type="file" id="dFile" accept=".json,application/json" hidden></div>
    <p class="mut" style="font-size:12px;margin:10px 0 0">${S.bk?'Última copia descargada: '+new Date(S.bk).toLocaleDateString('es-ES'):'Aún no has descargado ninguna copia.'}</p>
    <div class="btns"><button class="ghost" id="dRst">Borrar todo mi progreso</button></div></div>
-  <div class="card"><h3>Contenido cargado</h3><p class="sub" style="margin:0">${Q.length} preguntas · ${allPills().length} píldoras · ${T.length} temas</p>${SKIP.length?`<p class="warn" style="color:var(--red)"><b>${SKIP.length} ${SKIP.length===1?'elemento no se ha cargado':'elementos no se han cargado'}:</b></p><ul class="warn" style="padding-left:18px">${SKIP.slice(0,30).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${LOADERR.length?`<p class="warn" style="color:var(--red)">${LOADERR.map(esc).join('<br>')}</p>`:''}</div>`;
+  ${PROF?`<div class="card"><h3>Perfil</h3><p class="sub" style="margin:0 0 4px">Has entrado como <b>${esc(PROF.nombre)}</b>. Cada perfil guarda su progreso por separado en este dispositivo.</p><div class="btns"><button id="dOut">Cambiar de perfil</button></div></div>`:''}<div class="card"><h3>Contenido cargado</h3><p class="sub" style="margin:0">${Q.length} preguntas · ${allPills().length} píldoras · ${T.length} temas</p>${SKIP.length?`<p class="warn" style="color:var(--red)"><b>${SKIP.length} ${SKIP.length===1?'elemento no se ha cargado':'elementos no se han cargado'}:</b></p><ul class="warn" style="padding-left:18px">${SKIP.slice(0,30).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:''}${LOADERR.length?`<p class="warn" style="color:var(--red)">${LOADERR.map(esc).join('<br>')}</p>`:''}</div>`;
   $('#view').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.th);persist();perfil()});bindVoice();bindCel();$('#bk').onclick=goBack;$('#pex').onclick=()=>{location.hash='examenes'};
-  $('#pnm').onclick=()=>{const n=prompt('¿Cómo te llamas?',myName);if(n!==null){myName=n.trim().slice(0,40);lsSet('nombre',myName);header();perfil()}};
-  $('#dExp').onclick=exportar;$('#dImp').onclick=()=>$('#dFile').click();$('#dFile').onchange=e=>{const f=e.target.files[0];if(f)importar(f)};
+  $('#pnm').onclick=()=>{const n=prompt('¿Cómo te llamas?',myName);if(n!==null){myName=n.trim().slice(0,40);lsSet('nombre',myName);if(PROF&&myName){const r=regGet(),x=r.find(y=>y.id===PROF.id);if(x){x.nombre=myName;PROF.nombre=myName;regSet(r)}}header();perfil()}};
+  if($('#dOut'))$('#dOut').onclick=salirPerfil;$('#dExp').onclick=exportar;$('#dImp').onclick=()=>$('#dFile').click();$('#dFile').onchange=e=>{const f=e.target.files[0];if(f)importar(f)};
   $('#dRst').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){S={v:1,s:{},days:{}};fixS();S.ids=pool().map(q=>q.id);persist();toast('Progreso borrado');perfil()}else{b.dataset.sure=1;b.textContent='¿Seguro? Se pierde todo. Pulsa otra vez'}};
 }
 /* ---------- copia de seguridad ---------- */
-function exportar(){S.bk=Date.now();persist();const data={app:P,titulo:CFG.titulo||'',fecha:new Date().toISOString(),nombre:myName,theme:lsGet('theme')||'auto',...S};
+function exportar(){S.bk=Date.now();persist();const data={app:APPID,perfil:PROF?PROF.nombre:'',titulo:CFG.titulo||'',fecha:new Date().toISOString(),nombre:myName,theme:lsGet('theme')||'auto',...S};
   const b=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(b);
-  a.download='progreso-'+P+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Copia descargada')}
+  a.download='progreso-'+APPID+(PROF?'-'+PROF.nombre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'')+'-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Copia descargada')}
 function importar(f){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.s!=='object')throw 0;
-    if(d.app&&d.app!==P&&!confirm('Esta copia es de otra app ('+d.app+'). ¿Cargarla igualmente?'))return;
+    if(d.app&&d.app!==APPID&&d.app!==P&&!confirm('Esta copia es de otra app ('+d.app+'). ¿Cargarla igualmente?'))return;
     merge(d);persist();toast('Copia cargada y combinada con lo que tenías');perfil()}catch(e){toast('Ese archivo no es una copia válida')}};r.readAsText(f)}
 /* ---------- celebraciones secretas ---------- */
 const CEL={
@@ -678,10 +691,15 @@ $('#miniP').onclick=pauseA;$('#miniS').onclick=stopA;$('#miniO').onclick=()=>{lo
 
 /* ---------- arranque ---------- */
 function route(){
-  const h=location.hash.slice(1)||'inicio',base=h.startsWith('tema-')?'temas':h;if(NAV[NAV.length-1]!==h){NAV.push(h);if(NAV.length>40)NAV.shift()}
+  const h0=location.hash.slice(1)||'inicio';
+  if(h0!=='sesion'&&sess&&document.body.classList.contains('focus')&&sess.i<sess.l.length&&(sess.i>0||sess.picked!=null||sess.ans.length)){
+    const ex=sess.f.exam&&sess.ans.length;
+    if(!confirm(ex?'¿Terminar el simulacro? Se corregirá con las preguntas que llevas respondidas.':'¿Salir de esta sesión? Lo que has respondido ya está guardado.')){location.hash='sesion';return}
+    if(ex){sess.l=sess.l.slice(0,Math.max(sess.i,1));sess.cut=1;sess.goEnd=1;location.hash='sesion';return}}
+  const h=h0,base=h.startsWith('tema-')?'temas':h;if(NAV[NAV.length-1]!==h){NAV.push(h);if(NAV.length>40)NAV.shift()}
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+base));
   header();
-  if(h==='sesion'){if(sess)showQ();else location.hash='inicio';return}
+  if(h==='sesion'){if(sess&&sess.goEnd){delete sess.goEnd;endS()}else if(sess)showQ();else location.hash='inicio';return}
   document.body.classList.remove('focus','car');stopHot();sess=null;SST=[];
   if(h==='practicar')practicar();else if(h==='camino')camino();else if(h==='tacos')tacos();else if(h==='temas')temas();else if(h.startsWith('tema-'))tema(+h.slice(5));else if(h==='escuchar')player();else if(h==='perfil')perfil();else if(h==='coche')coche();else if(h==='pildoras')pildoras();else if(h==='examenes')examenes();else if(h.startsWith('examen-'))examen(h.slice(7));else home();const bk=$('#bk');if(bk)bk.onclick=goBack;
   draw();if(h!=='camino')window.scrollTo(0,0);
@@ -723,15 +741,65 @@ function normPills(raw,src){const out=[];const flat=[];
     cnt[t]=(cnt[t]||0)+1;out.push({id:String(p.id||('p-t'+t+'-'+String(cnt[t]).padStart(2,'0'))),t,titulo:String(ti),texto:String(pick(p,'texto','contenido')||'').replace(/\\n/g,'\n'),ley:String(pick(p,'ley','referencia','fuente')||''),qs:list(pick(p,'qs','preguntas'))})}
   return out}
 function loadFail(msg){$('#view').innerHTML=`<div class="card vfail"><h3>No se pudo cargar el contenido</h3><p>${esc(msg)}</p>${location.protocol==='file:'?'<p class="sub">Has abierto el archivo con doble clic. Los navegadores no dejan leer la carpeta data/ así: súbela a una web (mira el README) o prueba en el ordenador con un servidor local.</p>':'<p class="sub">Corrige el archivo y recarga la página.</p>'}</div>`;$('#sync').textContent='Error'}
+
+/* ---------- perfiles: varias personas en el mismo dispositivo ----------
+   Cada perfil guarda su progreso aparte (sus claves de localStorage llevan el código del perfil).
+   La contraseña se guarda cifrada (SHA-256 con sal) y solo en este dispositivo: sirve para separar
+   perfiles, no es una seguridad fuerte. Se desactiva poniendo "perfiles": false en config.json. */
+const RK=()=>APPID+'-perfiles',AK=()=>APPID+'-activo';
+const regGet=()=>{try{return JSON.parse(localStorage.getItem(RK())||'[]')||[]}catch(e){return[]}};
+const regSet=r=>{try{localStorage.setItem(RK(),JSON.stringify(r))}catch(e){}};
+async function hashPw(salt,pw){const txt=salt+'|'+pw;
+  try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h=5381;for(let i=0;i<txt.length;i++)h=(h*33^txt.charCodeAt(i))>>>0;return 'x'+h.toString(16)}
+const rid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+function usePerfil(p){PROF=p;P=APPID+(p.k?'-u'+p.k:'');try{localStorage.setItem(AK(),p.id)}catch(e){}
+  try{if(!localStorage.getItem(P+'-nombre'))localStorage.setItem(P+'-nombre',p.nombre)}catch(e){}}
+function salirPerfil(){try{localStorage.removeItem(AK())}catch(e){}location.hash='';location.reload()}
+function gate(){if(CFG.perfiles===false)return Promise.resolve();
+  const reg=regGet(),act=(()=>{try{return localStorage.getItem(AK())}catch(e){return null}})(),p=reg.find(x=>x.id===act);
+  if(p){usePerfil(p);return Promise.resolve()}
+  return new Promise(done=>{document.body.classList.add('login');
+    const T0=esc(CFG.titulo||'App de test'),fin=p=>{usePerfil(p);document.body.classList.remove('login');done()};
+    const lista=()=>{const r=regGet();if(!r.length)return nuevo(true);
+      $('#view').innerHTML=`<div class="login"><div class="card"><h2>${T0}</h2><p class="sub" style="margin:0">¿Quién va a estudiar?</p>
+        <div class="plist">${r.map(x=>`<button data-id="${esc(x.id)}"><span class="avatar" style="width:34px;height:34px;font-size:15px">${esc((x.nombre[0]||'·').toUpperCase())}</span>${esc(x.nombre)}</button>`).join('')}</div>
+        <button class="full" id="lgNew">+ Crear un perfil nuevo</button></div></div>`;
+      $('#view').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>entrar(r.find(x=>x.id===b.dataset.id)));$('#lgNew').onclick=()=>nuevo(false)};
+    const entrar=p=>{$('#view').innerHTML=`<div class="login"><div class="card"><h2>Hola, ${esc(p.nombre)}</h2><p class="sub" style="margin:0">Escribe tu contraseña para entrar.</p>
+        <form id="lgF"><label for="lgP">Contraseña</label><input id="lgP" type="password" autocomplete="current-password" required>
+        <p class="err" id="lgE" role="alert"></p><button class="pri" type="submit">Entrar</button></form>
+        <button class="lnk" id="lgBack">‹ Elegir otro perfil</button> · <button class="lnk" id="lgOlv">He olvidado la contraseña</button></div></div>`;
+      $('#lgP').focus();$('#lgBack').onclick=lista;
+      $('#lgOlv').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;$('#lgE').textContent='La contraseña solo está en este dispositivo y no se puede recuperar. Si tienes una copia de tu progreso, puedes borrar el perfil, crear otro y cargar la copia desde Perfil. Pulsa otra vez para BORRAR este perfil y su progreso.';b.textContent='Borrar el perfil «'+p.nombre+'»';return}
+        try{const pre=APPID+(p.k?'-u'+p.k:'')+'-';Object.keys(localStorage).filter(k=>k.startsWith(pre)&&(p.k||!/^-u/.test(k.slice(APPID.length)))).forEach(k=>localStorage.removeItem(k))}catch(err){}
+        regSet(regGet().filter(x=>x.id!==p.id));toast('Perfil borrado');lista()};
+      $('#lgF').onsubmit=async e=>{e.preventDefault();const h=await hashPw(p.salt,$('#lgP').value);if(h===p.hash)fin(p);else{$('#lgE').textContent='Contraseña incorrecta.';$('#lgP').select()}}};
+    const nuevo=primero=>{const legacy=(()=>{try{return !!localStorage.getItem(APPID+'-progreso')&&!regGet().some(x=>!x.k)}catch(e){return false}})();
+      $('#view').innerHTML=`<div class="login"><div class="card"><h2>${primero?T0:'Perfil nuevo'}</h2><p class="sub" style="margin:0">${primero?'Crea tu perfil para empezar. Tu progreso se guarda en este dispositivo.':'Cada perfil tiene su propio progreso en este dispositivo.'}</p>
+        <form id="lgF"><label for="lgN">Nombre</label><input id="lgN" autocomplete="username" maxlength="40" required>
+        <label for="lgP">Contraseña (mínimo 4 caracteres)</label><input id="lgP" type="password" autocomplete="new-password" minlength="4" required>
+        <label for="lgP2">Repite la contraseña</label><input id="lgP2" type="password" autocomplete="new-password" required>
+        <p class="err" id="lgE" role="alert"></p><button class="pri" type="submit">Crear perfil y entrar</button></form>
+        ${primero?'':'<button class="lnk" id="lgBack">‹ Volver</button>'}
+        <p class="mut" style="font-size:12px;margin:12px 0 0">La contraseña solo separa perfiles en este dispositivo: no la uses para nada más${legacy?'. El progreso que ya había aquí pasará a este perfil':''}.</p></div></div>`;
+      $('#lgN').focus();if($('#lgBack'))$('#lgBack').onclick=lista;
+      $('#lgF').onsubmit=async e=>{e.preventDefault();const n=$('#lgN').value.trim().slice(0,40),a=$('#lgP').value,b=$('#lgP2').value,E=$('#lgE'),r=regGet();
+        if(!n)return E.textContent='Escribe un nombre.';if(r.some(x=>x.nombre.toLowerCase()===n.toLowerCase()))return E.textContent='Ya hay un perfil con ese nombre.';
+        if(a.length<4)return E.textContent='La contraseña debe tener al menos 4 caracteres.';if(a!==b)return E.textContent='Las contraseñas no coinciden.';
+        const salt=rid()+rid(),p={id:rid(),k:legacy?'':rid(),nombre:n,salt,hash:await hashPw(salt,a),creado:Date.now()};r.push(p);regSet(r);
+        try{localStorage.setItem(APPID+(p.k?'-u'+p.k:'')+'-nombre',n)}catch(err){}fin(p)}};
+    lista()})}
 async function boot(){
   try{CFG=await getFile('data/config.json')}catch(e){CFG={};if(location.protocol==='file:')return loadFail(e.message);LOADERR.push(e.message)}
-  P=String(CFG.id||'app-test').replace(/[^\w-]/g,'')||'app-test';
+  P=APPID=String(CFG.id||'app-test').replace(/[^\w-]/g,'')||'app-test';
   const parts=Array.isArray(CFG.partes)&&CFG.partes.length?CFG.partes:[{n:1,nombre:'Temario',corto:'Temario'}];
   PARTS={};PSHORT={};parts.forEach((x,i)=>{const n=+x.n||i+1;PARTS[n]=x.nombre||'Parte '+n;PSHORT[n]=x.corto||PARTS[n]});PN=Object.keys(PARTS).map(Number);
   GOAL=+CFG.metaDiaria||50;SIMN=+((CFG.simulacro||{}).preguntas)||40;PEN=(CFG.simulacro||{}).penalizacion===undefined?3:+CFG.simulacro.penalizacion||0;
   LANG=CFG.idioma||'es-ES';REFN=CFG.nombreReferencia||'Referencia';NEX=CFG.nombreExamen||NEX;NPR=CFG.nombrePractica||NPR;if(CFG.tipos)TIPOS=CFG.tipos;
   document.title=CFG.titulo||'App de test';$('#brandT').textContent=CFG.titulo||'App de test';document.documentElement.lang=LANG.split('-')[0];
   if(CFG.colorAcento){const st=document.createElement('style');st.textContent=`:root:not([data-theme=cyber]):not([data-theme=rose]){--red:${String(CFG.colorAcento).replace(/[^#\w(),.% ]/g,'')}}`;document.head.appendChild(st)}
+  document.title=CFG.titulo||'App de test';await gate();
   initState();AUD.rate=+lsGet('rate')||1;
   const A=CFG.archivos||{},arr=v=>Array.isArray(v)?v:v?[v]:[];
   try{T=(await getFile(A.temario||'data/temario.json')).map(normTema).filter(Boolean).sort((a,b)=>a.n-b.n)}catch(e){return loadFail(e.message)}

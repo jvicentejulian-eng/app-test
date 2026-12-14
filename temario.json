@@ -1,0 +1,6 @@
+[
+  { "numero": 1, "parte": 1, "titulo": "El sistema solar", "descripcion": "Planetas, el Sol y distancias básicas." },
+  { "numero": 2, "parte": 1, "titulo": "El cuerpo humano", "descripcion": "Huesos, órganos y sangre." },
+  { "numero": 3, "parte": 2, "titulo": "Geografía de España", "descripcion": "Relieve, ríos y organización territorial." },
+  { "numero": 4, "parte": 2, "titulo": "Historia de España", "descripcion": "Fechas clave de la historia de España." }
+]

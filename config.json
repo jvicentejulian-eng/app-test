@@ -1,0 +1,26 @@
+{
+  "id": "mi-test",
+  "titulo": "Mi app de test",
+  "subtitulo": "Temario de ejemplo",
+  "idioma": "es-ES",
+  "colorAcento": "#d71920",
+  "partes": [
+    { "n": 1, "nombre": "Ciencias", "corto": "Ciencias" },
+    { "n": 2, "nombre": "Geografía e historia", "corto": "Geo e historia" }
+  ],
+  "tipos": {
+    "D": "Dato",
+    "F": "Concepto",
+    "K": "Caso práctico"
+  },
+  "nombreExamen": "Examen real",
+  "nombrePractica": "De práctica",
+  "nombreReferencia": "Referencia",
+  "metaDiaria": 50,
+  "simulacro": { "preguntas": 40, "penalizacion": 3 },
+  "archivos": {
+    "temario": "data/temario.json",
+    "preguntas": ["data/preguntas.json"],
+    "pildoras": ["data/pildoras.json"]
+  }
+}

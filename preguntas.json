@@ -1,0 +1,103 @@
+[
+  {
+    "id": "t1-001", "tema": 1, "tipo": "D",
+    "pregunta": "¿Cuál es el planeta más grande del sistema solar?",
+    "opciones": ["Saturno", "Júpiter", "Neptuno", "La Tierra"],
+    "correcta": "b",
+    "explicacion": "Júpiter es el mayor: su masa es más del doble de la de todos los demás planetas juntos. Saturno es el segundo.",
+    "referencia": "Astronomía básica",
+    "examen": "Examen 2024"
+  },
+  {
+    "id": "t1-002", "tema": 1, "tipo": "D",
+    "pregunta": "¿Qué planeta está más cerca del Sol?",
+    "opciones": ["Venus", "Marte", "Mercurio", "La Tierra"],
+    "correcta": "c",
+    "explicacion": "El orden desde el Sol es Mercurio, Venus, Tierra y Marte. Truco: «Mi Vecina Tiene Mucha…».",
+    "referencia": "Astronomía básica"
+  },
+  {
+    "id": "t1-003", "tema": 1, "tipo": "F",
+    "pregunta": "¿Cuántos planetas tiene el sistema solar desde 2006?",
+    "opciones": ["7", "8", "9", "10"],
+    "correcta": "b",
+    "explicacion": "En 2006 la Unión Astronómica Internacional reclasificó a Plutón como planeta enano, así que quedan 8.",
+    "referencia": "Unión Astronómica Internacional, 2006",
+    "examen": "Examen 2023"
+  },
+  {
+    "id": "t1-004", "tema": 1, "tipo": "K",
+    "pregunta": "Si el Sol se apagara ahora mismo, ¿cuánto tardaríamos en notarlo desde la Tierra?",
+    "opciones": ["Al instante", "Unos 8 minutos", "Unas 8 horas"],
+    "correcta": "b",
+    "explicacion": "La luz del Sol tarda unos 8 minutos y 20 segundos en llegar a la Tierra. Esta pregunta tiene solo 3 opciones: la app admite de 2 a 6.",
+    "referencia": "Astronomía básica"
+  },
+  {
+    "id": "t2-001", "tema": 2, "tipo": "D",
+    "pregunta": "¿Cuántos huesos tiene normalmente el esqueleto de una persona adulta?",
+    "opciones": ["186", "206", "226", "306"],
+    "correcta": "b",
+    "explicacion": "Un adulto tiene 206 huesos. Un bebé tiene más porque algunos se fusionan al crecer.",
+    "referencia": "Anatomía básica",
+    "examen": "Examen 2024"
+  },
+  {
+    "id": "t2-002", "tema": 2, "tipo": "F",
+    "pregunta": "¿Qué órgano produce la insulina?",
+    "opciones": ["El hígado", "El páncreas", "El riñón", "El bazo"],
+    "correcta": "b",
+    "explicacion": "La insulina la fabrican las células beta de los islotes de Langerhans, en el páncreas.",
+    "referencia": "Anatomía básica"
+  },
+  {
+    "id": "t2-003", "tema": 2, "tipo": "F",
+    "pregunta": "¿Cuál es la función principal de los glóbulos rojos?",
+    "opciones": ["Defender frente a infecciones", "Coagular la sangre", "Transportar oxígeno", "Producir hormonas"],
+    "correcta": "c",
+    "explicacion": "Los glóbulos rojos llevan oxígeno gracias a la hemoglobina. Defender es cosa de los glóbulos blancos y coagular, de las plaquetas.",
+    "referencia": "Anatomía básica"
+  },
+  {
+    "id": "t3-001", "tema": 3, "tipo": "D",
+    "pregunta": "¿Cuál es la montaña más alta de España?",
+    "opciones": ["El Mulhacén", "El Aneto", "El Teide", "El Veleta"],
+    "correcta": "c",
+    "explicacion": "El Teide, en Tenerife, mide 3.715 m. El Mulhacén (3.479 m) es el más alto de la Península.",
+    "referencia": "Geografía de España",
+    "examen": "Examen 2023"
+  },
+  {
+    "id": "t3-002", "tema": 3, "tipo": "D",
+    "pregunta": "¿Cuántas comunidades autónomas tiene España?",
+    "opciones": ["15", "17", "19", "20"],
+    "correcta": "b",
+    "explicacion": "Hay 17 comunidades autónomas y, además, 2 ciudades autónomas: Ceuta y Melilla.",
+    "referencia": "Organización territorial"
+  },
+  {
+    "id": "t3-003", "tema": 3, "tipo": "D",
+    "pregunta": "¿Cuál es la capital de La Rioja?",
+    "opciones": ["Logroño", "Haro", "Calahorra", "Soria"],
+    "correcta": "a",
+    "explicacion": "Logroño es la capital de La Rioja. Soria es capital de provincia, pero de Castilla y León.",
+    "referencia": "Organización territorial"
+  },
+  {
+    "id": "t4-001", "tema": 4, "tipo": "D",
+    "pregunta": "¿En qué año se aprobó la Constitución española vigente?",
+    "opciones": ["1975", "1977", "1978", "1982"],
+    "correcta": "c",
+    "explicacion": "Se aprobó en referéndum el 6 de diciembre de 1978, que hoy es el Día de la Constitución.",
+    "referencia": "Historia contemporánea",
+    "examen": "Examen 2024"
+  },
+  {
+    "id": "t4-002", "tema": 4, "tipo": "D",
+    "pregunta": "¿En qué año llegó Colón a América?",
+    "opciones": ["1452", "1492", "1512", "1592"],
+    "correcta": "b",
+    "explicacion": "Colón llegó el 12 de octubre de 1492, el mismo año en que terminó la conquista de Granada.",
+    "referencia": "Historia moderna"
+  }
+]

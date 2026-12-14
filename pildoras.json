@@ -1,0 +1,23 @@
+[
+  {
+    "id": "p-t1-01", "tema": 1,
+    "titulo": "Los 8 planetas en orden",
+    "texto": "Desde el Sol hacia fuera: Mercurio, Venus, Tierra, Marte, Júpiter, Saturno, Urano y Neptuno.\nLos cuatro primeros son rocosos; los cuatro últimos, gigantes gaseosos o helados.\nPlutón dejó de ser planeta en 2006: ahora es un planeta enano.",
+    "referencia": "Astronomía básica",
+    "preguntas": ["t1-001", "t1-002", "t1-003"]
+  },
+  {
+    "id": "p-t2-01", "tema": 2,
+    "titulo": "La sangre y sus células",
+    "texto": "Glóbulos rojos: llevan oxígeno (hemoglobina).\nGlóbulos blancos: defienden frente a infecciones.\nPlaquetas: ayudan a coagular.",
+    "referencia": "Anatomía básica",
+    "preguntas": ["t2-003"]
+  },
+  {
+    "id": "p-t3-01", "tema": 3,
+    "titulo": "Cumbres de España",
+    "texto": "El Teide (Tenerife, 3.715 m) es el punto más alto de España.\nEn la Península manda el Mulhacén (Sierra Nevada, 3.479 m).\nEn los Pirineos, el Aneto (3.404 m).",
+    "referencia": "Geografía de España",
+    "preguntas": ["t3-001"]
+  }
+]

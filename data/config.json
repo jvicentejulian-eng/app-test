@@ -17,6 +17,7 @@
   "nombrePractica": "De práctica",
   "nombreReferencia": "Referencia",
   "metaDiaria": 50,
+  "emailProfesora": "j.vicente.julian@gmail.com",
   "simulacro": { "preguntas": 40, "penalizacion": 3 },
   "archivos": {
     "temario": "data/temario.json",
